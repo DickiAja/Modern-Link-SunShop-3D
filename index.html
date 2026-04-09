@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sunshine.jpeg - Pro 3D Ultimate</title>
+    <link rel="shortcut icon" href="https://files.catbox.moe/igdkil.png" type="image/x-icon">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+        :root { --neon: #00f0ff; }
+        * { transition: background 0.25s ease, transform 0.25s ease, border-color 0.25s ease; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            background: #050505;
+            color: white;
+        }
+
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #1a0033 0%, #050505 100%);
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            padding: 30px 16px;
+            min-height: 100vh;
+            pointer-events: none;
+        }
+        
+        .interactive-element { pointer-events: auto; }
+
+        .logo-wrapper { box-shadow: 0 0 40px -10px var(--neon); }
+        .title { color: var(--neon); text-shadow: 0 0 25px var(--neon); }
+        
+        .button {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(0, 240, 255, 0.1);
+            backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+        }
+        .button::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+            background: var(--neon); opacity: 0.9;
+        }
+        .button:hover { background: rgba(0,240,255,0.08); border-color: var(--neon); transform: translateY(-3px); }
+        
+        .music-card {
+            background: rgba(10, 10, 10, 0.8);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 24px;
+            backdrop-filter: blur(20px);
+            display: none;
+            opacity: 0;
+            transform: translateY(20px) scale(0.95);
+            transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .music-card.show { opacity: 1; transform: translateY(0) scale(1); }
+        .progress-bar { width: 100%; height: 6px; background: rgba(255, 255, 255, 0.1); cursor: pointer; border-radius: 10px; }
+        .progress { height: 100%; background: var(--neon); width: 0%; border-radius: 10px; }
+        .nav-btn { font-size: 1.2rem; color: rgba(255,255,255,0.6); }
+        .nav-btn:hover { color: var(--neon); }
+
+        .music-float {
+            position: fixed; bottom: 24px; right: 24px; width: 60px; height: 60px;
+            background: var(--neon); color: #0a0a0a; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 30px -5px var(--neon); z-index: 100; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-bg"></canvas>
+
+    <div class="content-wrapper">
+        <div class="w-full max-w-md md:max-w-3xl lg:max-w-5xl mx-auto">
+            <div class="flex flex-col items-center mb-12">
+                <div class="w-32 h-32 logo-wrapper bg-white rounded-3xl overflow-hidden border-4 border-white/20 mb-6 interactive-element">
+                    <img src="https://files.catbox.moe/prst3x.jpg" alt="Logo" class="w-full h-full object-cover">
+                </div>
+                <h1 class="title text-center text-4xl md:text-5xl font-semibold tracking-tight mb-3">sunshine.jpeg</h1>
+                <p class="text-center text-white/60 max-w-lg">Selling various needs, such as premium apps, follower boosters, WhatsApp bot needs, and more.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-16">
+                <!-- Links -->
+                <div class="button p-4 pl-8 rounded-2xl flex items-center gap-4 cursor-pointer font-medium interactive-element" onclick="window.open('https://wa.me/6285175463174', '_blank')">
+                    <i class="fa-brands fa-whatsapp text-[#00f0ff] text-xl"></i><span>Official Whatsapp</span>
+                </div>
+                <div class="button p-4 pl-8 rounded-2xl flex items-center gap-4 cursor-pointer font-medium interactive-element" onclick="window.open('https://t.me/sunsyete', '_blank')">
+                    <i class="fa-brands fa-telegram text-[#00f0ff] text-xl"></i><span>Official Telegram</span>
+                </div>
+                <div class="button p-4 pl-8 rounded-2xl flex items-center gap-4 cursor-pointer font-medium interactive-element" onclick="window.open('https://tiktok.com/@sunshine01442', '_blank')">
+                    <i class="fa-brands fa-tiktok text-[#00f0ff] text-xl"></i><span>TikTok</span>
+                </div>
+                <div class="button p-4 pl-8 rounded-2xl flex items-center gap-4 cursor-pointer font-medium interactive-element" onclick="window.open('https://chat.whatsapp.com/LQWNaDiQJSSFESkCVmgnIb', '_blank')">
+                    <i class="fa-solid fa-users text-[#00f0ff] text-xl"></i><span>Grup Whatsapp</span>
+                </div>
+                <div class="button p-4 pl-8 rounded-2xl flex items-center gap-4 cursor-pointer font-medium interactive-element" onclick="window.open('https://chat.whatsapp.com/CSdvKIrQAKh3YAIEI3aipl', '_blank')">
+                    <i class="fa-solid fa-robot text-[#00f0ff] text-xl"></i><span>Grup Bot Whatsapp</span>
+                </div>
+                <div class="button p-4 pl-8 rounded-2xl flex items-center gap-4 cursor-pointer font-medium interactive-element" onclick="window.open('https://t.me/TestiSunShine1', '_blank')">
+                    <i class="fa-solid fa-paper-plane text-[#00f0ff] text-xl"></i><span>Channel Telegram</span>
+                </div>
+                <div class="button p-4 pl-8 rounded-2xl flex items-center gap-4 cursor-pointer font-medium interactive-element" onclick="window.open('https://whatsapp.com/channel/0029Vb26qGyGzzKSlSkOV23Y', '_blank')">
+                    <i class="fa-solid fa-rss text-[#00f0ff] text-xl"></i><span>Channel Whatsapp</span>
+                </div>
+                <div class="button p-4 pl-8 rounded-2xl flex items-center gap-4 cursor-pointer font-medium interactive-element" onclick="window.open('https://price.sunshop.web.id', '_blank')">
+                    <i class="fa-solid fa-store text-[#00f0ff] text-xl"></i><span>Pricelist</span>
+                </div>
+                <div class="button p-4 pl-8 rounded-2xl flex items-center gap-4 cursor-pointer font-medium interactive-element" onclick="window.open('https://www.sunshop.web.id', '_blank')">
+                    <i class="fa-solid fa-crown text-[#00f0ff] text-xl"></i><span>Testi SunShop</span>
+                </div>
+                <!-- Tombol yang sempat hilang -->
+                <div class="button p-4 pl-8 rounded-2xl flex items-center gap-4 cursor-pointer font-medium interactive-element" onclick="window.open('https://shop.sunshop.web.id', '_blank')">
+                    <i class="fa-solid fa-server text-[#00f0ff] text-xl"></i><span>Buy Panel Pterodactyl</span>
+                </div>
+                <div class="button p-4 pl-8 rounded-2xl flex items-center gap-4 cursor-pointer font-medium interactive-element" onclick="window.open('https://pin.it/4rkboTpNc', '_blank')">
+                    <i class="fa-brands fa-pinterest text-[#00f0ff] text-xl"></i><span>Pinterest</span>
+                </div>
+                <!-- Akhir tombol yang sempat hilang -->
+                <div class="button p-4 pl-8 rounded-2xl flex items-center gap-4 cursor-pointer font-medium interactive-element" onclick="window.open('https://allpay.sunshop.web.id', '_blank')">
+                    <i class="fa-solid fa-hand-holding-dollar text-[#00f0ff] text-xl"></i><span>Donate</span>
+                </div>
+            </div>
+
+            <!-- Music Card -->
+            <div id="music-card" class="music-card p-6 max-w-md mx-auto interactive-element">
+                <div class="flex items-center gap-5">
+                    <img id="track-art" src="" alt="Album" class="w-20 h-20 rounded-xl object-cover shadow-lg">
+                    <div class="flex-1 min-w-0">
+                        <p id="track-name" class="font-bold text-white truncate text-lg">Loading...</p>
+                        <p id="track-artist" class="text-white/60 text-sm truncate">Artist</p>
+                        <div class="mt-2 text-[10px] bg-cyan-500/20 text-cyan-400 py-1 px-2 rounded-md inline-block font-bold tracking-widest uppercase">
+                            Track <span id="track-index">1</span>/<span id="total-tracks">5</span>
+                        </div>
+                    </div>
+                    <button onclick="toggleMusicPlayer()" class="text-white/40 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <audio id="main-audio"></audio>
+                <div class="mt-6">
+                    <div id="progress-container" class="progress-bar mb-2">
+                        <div id="progress" class="progress"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-white/40 font-mono mb-4">
+                        <span id="current-time">00:00</span>
+                        <span id="total-time">00:00</span>
+                    </div>
+                    <div class="flex items-center justify-center gap-8">
+                        <button onclick="prevTrack()" class="nav-btn"><i class="fa-solid fa-backward-step"></i></button>
+                        <button id="play-pause-btn" onclick="togglePlay()" class="w-14 h-14 bg-white text-black rounded-full flex items-center justify-center shadow-xl hover:scale-110 active:scale-95">
+                            <i id="play-icon" class="fa-solid fa-play text-xl ml-1"></i>
+                        </button>
+                        <button onclick="nextTrack()" class="nav-btn"><i class="fa-solid fa-forward-step"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div onclick="toggleMusicPlayer()" class="music-float interactive-element">
+        <i id="float-icon" class="fa-solid fa-music text-2xl"></i>
+    </div>
+
+    <script>
+        /* --- THREE.JS LOGIC --- */
+        const canvas = document.getElementById('canvas-bg');
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+        window.addEventListener('resize', () => {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+        const pointLight = new THREE.PointLight(0x00f0ff, 2);
+        pointLight.position.set(5, 5, 5);
+        scene.add(pointLight);
+
+        // Starfield
+        const particlesGeometry = new THREE.BufferGeometry();
+        const posArray = new Float32Array(3500 * 3);
+        for (let i = 0; i < 3500 * 3; i++) posArray[i] = (Math.random() - 0.5) * 15;
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const particlesMesh = new THREE.Points(particlesGeometry, new THREE.PointsMaterial({ size: 0.005, color: 0x00f0ff, transparent: true, opacity: 0.6 }));
+        scene.add(particlesMesh);
+
+        // Main Shape
+        const torusGeometry = new THREE.TorusKnotGeometry(0.6, 0.2, 100, 16);
+        const torusMaterial = new THREE.MeshPhongMaterial({ color: 0x00f0ff, wireframe: true, emissive: 0x004444, transparent: true, opacity: 0.3 });
+        const mainShape = new THREE.Mesh(torusGeometry, torusMaterial);
+        scene.add(mainShape);
+
+        camera.position.z = 3;
+
+        let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
+
+        window.addEventListener('mousemove', (e) => {
+            targetX = (e.clientX - window.innerWidth / 2) * 0.0006;
+            targetY = (e.clientY - window.innerHeight / 2) * 0.0006;
+        });
+
+        window.addEventListener('touchmove', (e) => {
+            targetX = (e.touches[0].clientX - window.innerWidth / 2) * 0.001;
+            targetY = (e.touches[0].clientY - window.innerHeight / 2) * 0.001;
+        });
+
+        function handleOrientation(event) {
+            if (event.beta !== null && event.gamma !== null) {
+                targetY = event.beta * 0.006; 
+                targetX = event.gamma * 0.006;
+            }
+        }
+
+        const animate = () => {
+            requestAnimationFrame(animate);
+            mainShape.rotation.x += 0.005;
+            mainShape.rotation.y += 0.005;
+            currentX += (targetX - currentX) * 0.05;
+            currentY += (targetY - currentY) * 0.05;
+            scene.rotation.y = currentX;
+            scene.rotation.x = currentY;
+            renderer.render(scene, camera);
+        };
+
+        /* --- MUSIC PLAYER LOGIC --- */
+        const playlist = [
+            { name: "Attached", artist: "Tenxi, Ananggana & Suisei", cover: "https://files.catbox.moe/q0a9ek.jpg", url: "https://files.catbox.moe/ybj5g2.opus" },
+            { name: "Apa Lagi", artist: "Tenxi", cover: "https://files.catbox.moe/ajrorl.jpg", url: "https://files.catbox.moe/cgbnhm.mp3" },
+            { name: "ambigu", artist: "Kecoud", cover: "https://files.catbox.moe/uf7sv5.jpg", url: "https://files.catbox.moe/jv8bbd.mp3" },
+            { name: "Raindance", artist: "Dave", cover: "https://files.catbox.moe/4diskk.jpg", url: "https://files.catbox.moe/tqc0tz.mp3" },
+            { name: "Bad Bunny asli Purwokerto", artist: "Kecoud", cover: "https://files.catbox.moe/k07swz.jpg", url: "https://files.catbox.moe/z4wquu.mp3" }
+        ];
+
+        let trackIndex = 0;
+        let isPlaying = false;
+        let isInitialized = false;
+        const audio = document.getElementById('main-audio');
+
+        function loadTrack(index) {
+            const track = playlist[index];
+            audio.src = track.url;
+            document.getElementById('track-name').textContent = track.name;
+            document.getElementById('track-artist').textContent = track.artist;
+            document.getElementById('track-art').src = track.cover;
+            document.getElementById('track-index').textContent = index + 1;
+            document.getElementById('total-tracks').textContent = playlist.length;
+        }
+
+        function togglePlay() { isPlaying ? audio.pause() : audio.play(); }
+
+        audio.onplay = () => { isPlaying = true; document.getElementById('play-icon').className = 'fa-solid fa-pause text-xl'; };
+        audio.onpause = () => { isPlaying = false; document.getElementById('play-icon').className = 'fa-solid fa-play text-xl ml-1'; };
+
+        function nextTrack(auto = false) { trackIndex = (trackIndex + 1) % playlist.length; loadTrack(trackIndex); if(isPlaying || auto) audio.play(); }
+        function prevTrack() { trackIndex = (trackIndex - 1 + playlist.length) % playlist.length; loadTrack(trackIndex); if(isPlaying) audio.play(); }
+
+        audio.ontimeupdate = () => {
+            if (isNaN(audio.duration)) return;
+            document.getElementById('progress').style.width = `${(audio.currentTime / audio.duration) * 100}%`;
+            document.getElementById('current-time').textContent = formatTime(audio.currentTime);
+            document.getElementById('total-time').textContent = formatTime(audio.duration);
+        };
+
+        function formatTime(sec) {
+            let m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+            return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+        }
+
+        document.getElementById('progress-container').onclick = (e) => {
+            if (isNaN(audio.duration)) return;
+            audio.currentTime = (e.offsetX / e.currentTarget.clientWidth) * audio.duration;
+        };
+
+        function toggleMusicPlayer() {
+            const card = document.getElementById('music-card');
+            if (card.style.display === 'none' || card.style.display === '') {
+                card.style.display = 'block';
+                setTimeout(() => card.classList.add('show'), 10);
+            } else {
+                card.classList.remove('show');
+                setTimeout(() => card.style.display = 'none', 300);
+            }
+        }
+
+        audio.onended = () => nextTrack(true);
+
+        const initializeApp = async () => {
+            if (isInitialized) return;
+            isInitialized = true;
+
+            if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                try { 
+                    const permission = await DeviceOrientationEvent.requestPermission(); 
+                    if (permission === 'granted') {
+                        window.addEventListener('deviceorientation', handleOrientation); 
+                    }
+                } catch (e) { console.error(e); }
+            } else { 
+                window.addEventListener('deviceorientation', handleOrientation); 
+            }
+
+            if (!isPlaying) {
+                audio.play().catch(e => console.log("Interaksi dibutuhkan untuk audio"));
+            }
+        };
+
+        window.onload = () => {
+            loadTrack(trackIndex);
+            animate();
+            document.addEventListener('click', initializeApp, { once: true });
+            document.addEventListener('touchstart', initializeApp, { once: true });
+        };
+    </script>
+</body>
+</html>
